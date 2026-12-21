@@ -376,3 +376,4 @@ aws resourcegroupstaggingapi get-resources \
 ## Roadmap: PRD on EKS
 
 Phase 2 will add `envs/prd/`, reusing the `vpc` and `rds` modules and adding an `eks` module. Both apps will be containerised and pushed to Amazon ECR, pipelines will gain a `dev`/`prd` parameter with a promotion gate, and Prometheus/Grafana will be extended to scrape the cluster. Modules are already environment-agnostic and state is kept per environment to make this straightforward.
+
