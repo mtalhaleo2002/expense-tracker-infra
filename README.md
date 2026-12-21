@@ -67,7 +67,7 @@ Developer ── git push ──► GitHub ── webhook ──► Jenkins (Dev
 
 ## Architecture
 
-![DEV architecture](docs/architecture.png)
+![DEV architecture](docs/screenshots/architecture.png)
 
 **Security groups are chained by SG reference, not IP ranges:**
 
