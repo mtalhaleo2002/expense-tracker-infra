@@ -2,7 +2,7 @@ pipeline {
   agent any
 
   parameters {
-    choice(name: 'ACTION', choices: ['plan', 'apply', 'destroy'], description: 'Terraform action')
+    booleanParam(name: 'DESTROY', defaultValue: false, description: 'Tick to DESTROY all DEV infrastructure')
   }
 
   environment {
@@ -36,37 +36,46 @@ pipeline {
       steps {
         dir('envs/dev') {
           script {
-            if (params.ACTION == 'destroy') {
-              sh 'terraform plan -destroy -input=false -out=tfplan'
-            } else {
-              sh 'terraform plan -input=false -out=tfplan'
-            }
+            def destroyFlag = params.DESTROY ? '-destroy' : ''
+            sh "terraform plan ${destroyFlag} -var-file=dev.tfvars -input=false -out=tfplan"
           }
+          sh 'terraform show -no-color tfplan > plan.txt'
+          archiveArtifacts artifacts: 'plan.txt'
         }
       }
     }
 
     stage('Approval') {
-      when { expression { params.ACTION != 'plan' } }
       steps {
-        input message: "Run terraform ${params.ACTION} on DEV?", ok: 'Yes, go ahead'
+        script {
+          def what = params.DESTROY ? 'DESTROY' : 'APPLY'
+          input message: "${what} this plan on DEV? (check plan.txt first)", ok: "Yes, ${what}"
+        }
       }
     }
 
     stage('Apply') {
-      when { expression { params.ACTION != 'plan' } }
       steps {
         dir('envs/dev') {
           sh 'terraform apply -input=false tfplan'
-          sh 'terraform output'
+        }
+      }
+    }
+
+    stage('Outputs') {
+      when { expression { !params.DESTROY } }
+      steps {
+        dir('envs/dev') {
+          sh 'terraform output | tee outputs.txt'
+          archiveArtifacts artifacts: 'outputs.txt'
         }
       }
     }
   }
 
-    post {
-    success { echo "Terraform ${params.ACTION} succeeded on DEV" }
-    failure { echo "Terraform ${params.ACTION} FAILED on DEV" }
+  post {
+    success { echo "Terraform pipeline succeeded (DESTROY=${params.DESTROY})" }
+    failure { echo "Terraform pipeline FAILED (DESTROY=${params.DESTROY})" }
     always  { deleteDir() }
   }
 }
