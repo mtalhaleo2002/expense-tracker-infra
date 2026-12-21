@@ -64,7 +64,9 @@ pipeline {
     }
   }
 
-  post {
-    always { cleanWs() }
+    post {
+    success { echo "Terraform ${params.ACTION} succeeded on DEV" }
+    failure { echo "Terraform ${params.ACTION} FAILED on DEV" }
+    always  { deleteDir() }
   }
 }
