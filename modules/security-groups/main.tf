@@ -1,4 +1,4 @@
-# Frontend: duniya se HTTP, SSH sirf DevOps server se
+# Frontend: duniya se HTTP, SSH aur metrics sirf DevOps server se
 resource "aws_security_group" "frontend" {
   name   = "${var.name}-frontend-sg"
   vpc_id = var.vpc_id
@@ -18,6 +18,14 @@ resource "aws_security_group" "frontend" {
     protocol    = "tcp"
     cidr_blocks = [var.ssh_cidr]
   }
+  # NEW
+  ingress {
+    description = "node_exporter from DevOps (Prometheus)"
+    from_port   = 9100
+    to_port     = 9100
+    protocol    = "tcp"
+    cidr_blocks = [var.ssh_cidr]
+  }
   egress {
     from_port   = 0
     to_port     = 0
@@ -26,7 +34,7 @@ resource "aws_security_group" "frontend" {
   }
 }
 
-# Backend: port 5000 sirf frontend SG se
+# Backend: port 5000 sirf frontend SG se, SSH aur metrics sirf DevOps se
 resource "aws_security_group" "backend" {
   name   = "${var.name}-backend-sg"
   vpc_id = var.vpc_id
@@ -43,6 +51,14 @@ resource "aws_security_group" "backend" {
     description = "SSH from DevOps"
     from_port   = 22
     to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = [var.ssh_cidr]
+  }
+  # NEW
+  ingress {
+    description = "node_exporter from DevOps (Prometheus)"
+    from_port   = 9100
+    to_port     = 9100
     protocol    = "tcp"
     cidr_blocks = [var.ssh_cidr]
   }
