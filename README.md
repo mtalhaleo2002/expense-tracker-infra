@@ -9,7 +9,7 @@ This repository is the entry point of the project. It builds the DevOps control 
 | **Client brief** | Mock Hackathon #1, DevOps deployment RFP |
 | **Environment** | DEV (PRD on Amazon EKS planned for phase 2) |
 | **Cloud / Region** | AWS · `ap-south-1` (Mumbai) |
-| **Live app** | http://65.0.133.22 *(public IPs change if the environment is rebuilt)* |
+| **Live app** | http://13.207.184.28 *(public IPs change if the environment is rebuilt)* |
 | **Owner** | Talha |
 
 ---

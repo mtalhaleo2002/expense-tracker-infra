@@ -1,2 +1,2 @@
-ssh_cidr = "13.232.152.234/32"
+ssh_cidr = "13.233.103.236/32"
 key_name = "expense-tracker-devops-key"
